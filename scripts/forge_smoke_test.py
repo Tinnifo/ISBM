@@ -15,12 +15,11 @@ What it logs:
 Run from the repository root:
 
     pip install 'modal[api-proxy-support]'        # plain `modal` outside a proxy
-    modal run scripts/forge_smoke_test.py            # no secret: wandb runs offline
-    FORGE=1 modal run scripts/forge_smoke_test.py    # logs to Forge
+    modal run scripts/forge_smoke_test.py
 
-`FORGE=1` attaches the Modal secret `wandb-secret`, which must hold
-`WANDB_API_KEY` (create it at https://modal.com/secrets). The key never goes
-into this file or the repository.
+The job reads the Modal secret `wandb-secret`, which must exist and hold
+`WANDB_API_KEY` (create it at https://modal.com/secrets). An empty key makes
+wandb run offline. The key never goes into this file or the repository.
 """
 
 import os
@@ -45,7 +44,9 @@ if modal.is_local():
         Path(__file__).resolve().parent.parent / "src" / "isbm", remote_path="/root/isbm"
     )
 
-secrets = [modal.Secret.from_name(SECRET_NAME)] if os.environ.get("FORGE") == "1" else []
+# Defined the same way locally and in the container: a Modal object behind a
+# condition that differs between the two breaks container start-up.
+secrets = [modal.Secret.from_name(SECRET_NAME)]
 
 
 def _reachable(host, timeout=10):
