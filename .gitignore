@@ -34,3 +34,8 @@ CLAUDE.local.md
 
 # marimo
 __marimo__/
+
+# MLflow local store (smoke tests)
+mlruns.db
+mlartifacts/
+mlruns/
